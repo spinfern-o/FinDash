@@ -20,7 +20,7 @@ working through Figma's MCP server; AGENTS.md's rules still apply on top of thes
   paste. Rebuild it from the tokens and classes below.
 - The home page moves as it scrolls, like the kit's site: data attributes in the HTML, one small script
   (`frontend/js/scroll-motion.js`) and CSS transforms. See section 8.
-- Until launch the app is closed: `/dashboard` and `/stock` send visitors to the waitlist, and every "way in" on
+- Until launch the app is closed: `/dashboard` sends visitors to the waitlist (`/stock` always does), and every "way in" on
   the public pages is **Join the waitlist**. See section 9.
 
 ## 1. Design tokens
@@ -206,8 +206,7 @@ The kit has no text boxes, dropdowns, tick boxes, cards or charts. They are draw
 - **Method:** global stylesheets with short class names and modifiers (`.button.solid`, `.chg.down`,
   `.message.bad`). `site.css` is on every page; each kind of page adds one more: `landing.css` (home),
   `dashboard.css`, `login.css` (+ `waitlist.css`), `help.css` (help, about, contact, developers, privacy, terms,
-  restaurant, thanks, 404). The stock workspace (`/stock`) loads `dashboard.css` and adds `stock.css`, and keeps its
-  own sidebar in place of the nav bar. No BEM, no utility classes.
+  restaurant, thanks, 404). No page loads `stock.css`: the stock workspace is closed. No BEM, no utility classes.
 - **Inline styles:** only for values computed at run time, such as a chart bar's height.
 - **Responsive:** desktop first, with `max-width` media queries. The nav folds into its menu at 1040px; other
   breakpoints are 960, 760, 640, 560 and 420px. Fluid sizes use `clamp()`. Tests load every page at 360, 768 and
@@ -273,15 +272,15 @@ Rules:
 ## 9. Before launch: the waitlist gate
 
 - `backend/lib/app-gate.js` lists the app's pages (`/dashboard`, `/stock`). `middleware.js` sends them to `/waitlist`
-  with a temporary (307) redirect unless the environment variable `FINDASH_APP_OPEN` is `1`.
+  with a temporary (307) redirect unless the environment variable `FINDASH_APP_OPEN` is `1`; `/stock` is redirected even then.
 - The log in page stays open: the privacy policy promises that account holders can delete their account there.
 - Set `FINDASH_APP_OPEN=1` in Vercel for Preview deployments to try the app before launch; set it for Production
   on launch day. The tests run with the app open (`startSite()`), and `tests/api/app-gate.test.mjs` runs it closed
   (`startSite({ appClosed: true })`).
 - Every way in on the public pages comes in two versions: the waitlist's (class `waitlist-only`: **Join the
-  waitlist** to `/waitlist`) and the app's (class `app-only`: **Open the dashboard** to `/dashboard`, **Log in**,
-  **Open daily stock**). That covers the nav's main button and menu, the footer, the home page's intro, steps,
-  "Daily stock" section and sticky phone button, the restaurant page, the 404 and the waitlist page.
+  waitlist** to `/waitlist`) and the app's (class `app-only`: **Open the dashboard** to `/dashboard`, **Log in**).
+  That covers the nav's main button and menu, the footer, the home page's intro, steps,
+  "Coming next" section and sticky phone button, the restaurant page, the 404 and the waitlist page.
 - Every page's head loads `/app-state.js`, which `middleware.js` answers from `FINDASH_APP_OPEN`: it adds
   `app-open` to `<html>` before the page is drawn, and `site.css` hides whichever version doesn't apply. No
   cookie, no flash. Browsers keep the answer for a minute.

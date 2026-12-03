@@ -27,14 +27,15 @@ second backend. `middleware.js` runs before a page is served and imports helpers
 file and `.github/workflows/` keep dependency installation and tests in one place.
 
 HTML pages stay directly inside `frontend/` because this is a buildless website with
-Vercel clean URLs: `frontend/stock.html` serves `/stock`. CSS and JavaScript already
+Vercel clean URLs: `frontend/help.html` serves `/help`. CSS and JavaScript already
 have their own subfolders. There is no separate `frontend/pages/` copy or extra build step.
 
 ## Follow the Stock page
 
+The stock workspace is closed and `frontend/stock.html` is gone (git history has it); the code below is kept.
+
 | Read in this order | What to look for |
 | --- | --- |
-| `frontend/stock.html` | The sidebar, language selector, Add an item button and empty `stock-panel` area. |
 | `frontend/js/stock/main.js` | `render()` chooses the section and puts its content in that area; click handlers open forms. |
 | `frontend/js/stock/views.js` | `itemsHtml()` builds the Stock list and its buttons. |
 | `frontend/css/stock.css` | Spacing, colours and layout. |
@@ -50,7 +51,7 @@ one HTML page. Their content is drawn by JavaScript rather than written entirely
 
 A future visible "Coming soon" label belongs in the relevant HTML or view and the
 language file. Changing access to the whole workspace is a separate decision:
-`backend/lib/app-gate.js` currently controls Stock and the P&L dashboard together.
+`backend/lib/app-gate.js` currently controls the P&L dashboard; `/stock` is always closed.
 This folder reorganization does not change that setting or any product behaviour.
 
 ## Previous paths and their new homes

@@ -33,11 +33,14 @@ keeps stable Vercel routes. See [frontend ownership](docs/frontend-rules.md), [b
 and the [shared inventory contract](docs/contracts/inventory.md). Claude/Figma can refine the frontend
 independently of backend changes. Rebase older `docs/` work onto `frontend/` before integrating it.
 
+**The stock workspace is closed:** `/stock` redirects to `/waitlist` and no page links to it. What follows
+describes its kept code and `/api/inventory`.
+
 `/stock` provides English/Chinese files, review, shelf counts and stock movements. Manual items
 work in this browser without signup; signed-in stock uses a separate account table. Apply
 `backend/database/supabase/migrations/20261018000000_account_inventory.sql` before using account stock, then
 `backend/database/supabase/migrations/20261019000000_stock_invoice_sync.sql` **before deploying the sync handlers**.
-The P&L dashboard now uses the same stock-entry forms and ledger as `/stock`. Confirmed invoice
+The P&L dashboard no longer shows stock. Confirmed invoice
 costs can update the graphs in the same transaction as shelf counts; exclude costs already in a
 monthly spreadsheet. Counts and movements update quantities without creating another purchase cost.
 Open pages refresh on focus and after record changes while protecting pending forms and unsaved edits.
@@ -228,7 +231,7 @@ these under **Settings → Environment Variables** and redeploy:
 | `ANTHROPIC_API_KEY` | Photos, advice and column matching (also needs accounts) |
 | `SITE_URL` | The address used in login and password-reset emails, e.g. `https://yourdomain.com`. Set it: without it those emails fall back to the Site URL configured in Supabase, and the links may not come back to this deployment. |
 | `FORECAST_URL` and `FORECAST_TOKEN` | Optional: the forecast model (see `backend/services/forecast/README.md`) |
-| `FINDASH_APP_OPEN` | `1` opens the dashboard and the stock workspace, and every public page's way in (the nav button, the home page, the sticky phone button, the waitlist page) leads into the app instead of the waitlist. Without it the app's pages send visitors to the waitlist, as before launch (`backend/lib/app-gate.js`). Set it for Preview to try the app, and for Production on launch day; redeploy after changing it. |
+| `FINDASH_APP_OPEN` | `1` opens the dashboard (`/stock` stays closed), and every public page's way in (the nav button, the home page, the sticky phone button, the waitlist page) leads into the app instead of the waitlist. Without it the app's pages send visitors to the waitlist, as before launch (`backend/lib/app-gate.js`). Set it for Preview to try the app, and for Production on launch day; redeploy after changing it. |
 
 The site never uses Supabase's service-role key (the integration adds one; nothing reads
 it). `/api/capabilities` says which features are on, as true or false, never the keys.
@@ -572,7 +575,7 @@ Where to start:
 
 | Location | Contents |
 | --- | --- |
-| `frontend/*.html` | Pages served directly by Vercel, including `/stock` and `/dashboard`. |
+| `frontend/*.html` | Pages served directly by Vercel, including `/dashboard`. |
 | `frontend/css/` | Shared design tokens and page styles. |
 | `frontend/js/stock/` | Uploads, review, item counts, movements, buying and shelf scanning. |
 | `frontend/js/dashboard/` | P&L calculations, cards, imports, photos and exports. |

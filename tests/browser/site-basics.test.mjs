@@ -15,7 +15,7 @@ const SITE = "https://findash.tech";
 const LISTED_PAGES = ["/", "/dashboard", "/restaurant-profit-and-loss", "/help", "/waitlist", "/developers", "/about",
   "/contact", "/privacy", "/terms"];
 // Kept out of search results: nothing on them is worth finding by search.
-const UNLISTED_PAGES = ["/stock", "/login", "/thanks", "/no-such-page"];
+const UNLISTED_PAGES = ["/login", "/thanks", "/no-such-page"];
 const ALL_PAGES = LISTED_PAGES.concat(UNLISTED_PAGES);
 const SUPPORT = "support.findash@findash.tech";
 
@@ -662,6 +662,30 @@ test("the developers page documents the API, MCP servers and agent tools in the 
   assert.equal(api.provider["@id"], SITE + "/#organization");
   assert.deepEqual(page.errors, []);
   await page.context().close();
+});
+
+/* The stock workspace is closed (backend/lib/app-gate.js), so no page leads
+   to it, shows its card, or loads its scripts and styles. */
+test("no page links to the stock workspace", async function () {
+  const { readdirSync, readFileSync } = await import("node:fs");
+  const folder = new URL("../../frontend/", import.meta.url);
+  const problems = [];
+  for (const name of readdirSync(folder)) {
+    if (!name.endsWith(".html") || name === "stock.html") {
+      continue;
+    }
+    const html = readFileSync(new URL(name, folder), "utf8");
+    if (/href="\/stock/.test(html)) {
+      problems.push(name + " links to /stock");
+    }
+    if (html.includes('id="dashboard-stock"')) {
+      problems.push(name + " shows the stock card");
+    }
+    if (/(?:href|src)="\/?(?:js|css)\/stock[/.]/.test(html)) {
+      problems.push(name + " loads a stock script or style");
+    }
+  }
+  assert.deepEqual(problems, []);
 });
 
 test("every page's head links its Markdown and the AI and API catalogs", async function () {

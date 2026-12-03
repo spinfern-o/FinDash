@@ -60,8 +60,6 @@ POSTAL_ADDRESS = {}
 # Titles put what the page is first and the name last, except on the home
 # page, where the name is what people look for.
 PAGES = {
-    "stock.html": ("/stock", "Daily Stock and Invoice Review · FinDash",
-                   "Review supplier invoice photos in English or Chinese, count stock by location, and record deliveries, usage and waste. Your P&L stays separate.", False),
     "index.html": ("/", "FinDash: Free Small Business Profit & Loss Dashboard",
                    "Turn an Excel or CSV spreadsheet into a monthly profit and loss (P&L) dashboard: revenue, "
                    "costs, profit and budget vs actual. Free, no signup.", True),
@@ -351,30 +349,16 @@ def nav_html(file_name):
     and dark switch and the main button; on a phone, a menu.
 
     Before launch the main button is Join the waitlist. Once the app is open
-    it is Open the dashboard (on the dashboard itself, Stock), with Log in
-    beside it; both versions are on every page and /app-state.js picks one.
-    The dashboard also shows who is logged in (#account, filled in by
+    it is Open the dashboard, with Log in beside it; both versions are on
+    every page and /app-state.js picks one. The dashboard itself has no app
+    button: it shows who is logged in instead (#account, filled in by
     account.js)."""
     address = PAGES[file_name][0]
     on_dashboard = file_name == "dashboard.html"
-    app_label, app_href = ("Stock", "/stock") if on_dashboard else ("Open the dashboard", "/dashboard")
     links = "\n      ".join(nav_link(label, href, address) for label, href in NAV_LINKS)
     menu_links = "\n          ".join(f"<li>{nav_link(label, href, address)}</li>" for label, href in NAV_LINKS)
     menu_links += '\n          <li class="waitlist-only"><a href="/waitlist">Join the waitlist</a></li>'
-    menu_links += f'\n          <li class="app-only"><a href="{app_href}">{app_label}</a></li>'
-    if on_dashboard:
-        app_button = (
-            '<button type="button" '
-            'class="button solid enter-link app-only" disabled>'
-            'Stock — Work in progress</button>'
-        )
-    else:
-        app_button = (
-            f'<a class="button solid enter-link app-only" '
-            f'href="{app_href}">{app_label}{ARROW_ICON}</a>'
-        )
-    main_button = (f'\n      <a class="button solid enter-link waitlist-only" href="/waitlist">Join the waitlist{ARROW_ICON}</a>'
-                   f'\n      {app_button}')
+    main_button = f'\n      <a class="button solid enter-link waitlist-only" href="/waitlist">Join the waitlist{ARROW_ICON}</a>'
 
     if on_dashboard:
         account = ('<div class="account" id="account">\n'
@@ -382,7 +366,9 @@ def nav_html(file_name):
                    '      </div>')
     else:
         account = '<a class="login-link app-only" href="/login">Log in</a>'
+        menu_links += '\n          <li class="app-only"><a href="/dashboard">Open the dashboard</a></li>'
         menu_links += '\n          <li class="app-only"><a href="/login">Log in</a></li>'
+        main_button += f'\n      <a class="button solid enter-link app-only" href="/dashboard">Open the dashboard{ARROW_ICON}</a>'
     lines = [
         NAV_START,
         '<header class="site-nav">',
@@ -459,11 +445,8 @@ def updated_page(file_name):
     """The page's HTML with its generated blocks rewritten."""
     text = (DOCS / file_name).read_text()
     text = replace_between(text, HEAD_START, HEAD_END, head_block(file_name, text))
-    # The stock workspace has its own sidebar instead of the site's nav and footer.
-    if NAV_START.split(" (")[0] in text:
-        text = replace_between(text, NAV_START, NAV_END, nav_html(file_name))
-    if FOOTER_START.split(" (")[0] in text:
-        text = replace_between(text, FOOTER_START, FOOTER_END, footer_html(file_name))
+    text = replace_between(text, NAV_START, NAV_END, nav_html(file_name))
+    text = replace_between(text, FOOTER_START, FOOTER_END, footer_html(file_name))
     if GLOSSARY_START.split(" (")[0] in text:
         text = replace_between(text, GLOSSARY_START, GLOSSARY_END, glossary_html())
     return text

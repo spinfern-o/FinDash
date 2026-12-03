@@ -199,16 +199,6 @@ test("the items and confirmed sizes are kept with the invoices, so they are ther
   assert.match((await visibleRows())[1].join(" "), /▲ \$1\.00\/case \(3\.3%\) 1 case = 20 lb/);
 });
 
-test("why a price isn't compared is said in Chinese when stock is in Chinese", async function () {
-  const rice = (await visibleRows()).findIndex(function (row) {
-    return row[0].startsWith("Rice");
-  });
-  await page.selectOption("#stock-language", "zh-CN");
-  assert.equal((await visibleRows())[rice][4], "请先确认包装规格，再比较价格。 确认规格");
-  await page.selectOption("#stock-language", "en");
-  assert.equal((await visibleRows())[rice][4], "Confirm the package size to compare prices. Confirm size");
-});
-
 test("the count sheet prints on its own: what to count, in the supplier's words, with a box for each", async function () {
   await page.evaluate(function () {
     window.print = function () {

@@ -5,8 +5,7 @@
    A price change is shown only when the two prices are for the same amount
    of the same thing (price-comparison.js). When they might not be, the row
    says why and offers "Confirm size": the owner says what one case or bag
-   holds, or what the printed price is per, from a chosen delivery on. Those
-   messages and the form follow the language chosen for stock.
+   holds, or what the printed price is per, from a chosen delivery on.
 
    It covers every invoice on file, whichever period is on screen, and is
    left out of the printed report (the count sheet has its own print). */
@@ -18,7 +17,6 @@ import { printCountSheet, downloadCountSheet } from "../count-sheet.js";
 import { CHOOSABLE_UNITS } from "../units.js";
 import { keepOwnerFigures } from "../keep-figures.js";
 import { showOwnerFigures } from "../figures-on-screen.js";
-import { words } from "../../stock/language.js";
 import { cardHtml } from "./card.js";
 
 // The items with the most money spent on them are shown first; the rest
@@ -87,7 +85,34 @@ function lastPriceHtml(item) {
   return formatMoneyWithCents(item.lastPrice);
 }
 
-// Why a price wasn't compared, as the word for it in language.js.
+// The list's and the size form's words, by key. English only: the language
+// picker went with the stock workspace, which is closed.
+const WORDS = {
+  pricedPerNote: "Priced per",
+  confirmSize: "Confirm size",
+  changeSize: "Change size",
+  priceNeedsPackage: "Confirm the package size to compare prices.",
+  priceDifferentUnits: "Different units - confirm the package size to compare prices.",
+  priceNeedsBasis: "The price is not per this unit. Confirm what it is per to compare.",
+  priceOtherCurrency: "Different currencies: not compared.",
+  packAsPrinted: "the unit on the invoice",
+  packPricedPer: "Price on the invoice is per",
+  packHolds: "One package holds",
+  packFrom: "From the delivery on",
+  packUnit: "Unit on the invoice",
+  packSave: "Save size",
+  cancel: "Cancel",
+  packNeeded: "Enter what one package holds, or choose what the price is per.",
+  packNothingChanged: "Nothing was changed: no delivery of this item on that date.",
+  packSaved: "Package size saved. Deliveries before that date keep their own."
+};
+
+/* The words for `key`. */
+function words(key) {
+  return WORDS[key];
+}
+
+// Why a price wasn't compared, as its key in WORDS.
 const NOT_COMPARED = {
   package: "priceNeedsPackage",
   units: "priceDifferentUnits",
@@ -95,8 +120,7 @@ const NOT_COMPARED = {
   currency: "priceOtherCurrency"
 };
 
-/* Text in the language chosen for stock, marked so it changes when the
-   language does. */
+/* The words for `key`, marked with the key. */
 function wordsHtml(key) {
   return `<span data-text="${key}">${escapeHtml(words(key))}</span>`;
 }

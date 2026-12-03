@@ -26,3 +26,6 @@ node_modules/
 *.log
 #python
 __pycache__/
+
+#graphify knowledge graph (rebuilt locally by its git hooks)
+graphify-out/

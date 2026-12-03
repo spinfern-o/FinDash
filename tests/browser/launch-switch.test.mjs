@@ -95,11 +95,13 @@ test("open: the waitlist page says FinDash is open and offers the way in instead
   assert.equal(await text(page, "h1"), "Join FinDash");
   assert.ok(await page.locator("#waitlist-form").isHidden());
   assert.deepEqual(await visibleWaysIn(".open-actions a"),
-    [["Open the dashboard", "/dashboard"], ["Open daily stock", "/stock"], ["Log in", "/login"]]);
+    [["Open the dashboard", "/dashboard"], ["Log in", "/login"]]);
   await page.goto(site.url + "/dashboard", { waitUntil: "networkidle" });
   assert.ok(page.url().endsWith("/dashboard"), "the dashboard itself is open");
-  assert.deepEqual(await visibleWaysIn("header .enter-link"), [["Stock — Work in progress", null]]);
-  assert.ok(await page.locator("header button.enter-link").isDisabled(), "stock is still being developed");
+  assert.deepEqual(await visibleWaysIn("header .enter-link"), [], "no main button on the app itself");
+  assert.equal(await page.locator('a[href^="/stock"]').count(), 0, "no way to the stock workspace");
+  await page.goto(site.url + "/stock");
+  assert.ok(page.url().endsWith("/waitlist"), "the stock workspace stays closed");
 });
 
 test("open: the restaurant page and the 404 lead into the app too", async function () {

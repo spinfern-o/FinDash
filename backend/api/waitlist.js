@@ -14,6 +14,11 @@
  */
 
 import { accountsAreSetUp, supabaseClient } from "../lib/supabase.js";
+import { isOverLimit, callerAddress } from "../lib/rate-limit.js";
+
+// How often one address may try to join.
+const TRIES_PER_HOUR = 5;
+const ONE_HOUR = 60 * 60 * 1000;
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 // The longest email address there can be, and the most the table keeps.
@@ -71,6 +76,11 @@ export default async function handler(req, res) {
   }
   if (!isFromThisSite(req)) {
     return res.status(403).json({ error: "request from another site" });
+  }
+  // Every try counts, good or bad, so a script can't fill the list with
+  // made-up addresses (each one is a bounced email once we write to the list).
+  if (isOverLimit(callerAddress(req), TRIES_PER_HOUR, ONE_HOUR)) {
+    return res.status(429).json({ error: "Too many tries from here. Try again in an hour." });
   }
   if (!accountsAreSetUp()) {
     return res.status(503).json({ error: "The waitlist isn't open on this site yet." });

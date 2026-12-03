@@ -5,8 +5,8 @@ directly, so notes like this one live here in `docs/` instead.
 Public URLs remain unchanged. HTML/JS/CSS are buildless; use the existing design tokens.
 
 Claude + Figma may own layouts, components, spacing, typography and responsive styling.
-The new daily workflow is `/stock` with `#files`, `#review`, `#items`, `#settings`.
-`/dashboard` retains the financial report and imports, and shows the same stock ledger; adding items there is switched off while the restocking tracker is a work in progress. Reviewed invoice costs sync to its existing arithmetic; counts and movements do not invent financial costs.
+The daily stock workspace (`/stock`) is closed: `backend/lib/app-gate.js` sends it to `/waitlist`, and no page links to it or loads its scripts or styles. Its code below is kept, unused by any page.
+`/dashboard` keeps the financial report, imports and invoice photos, and shows no stock.
 
 - Interface words: `frontend/js/stock/language.js` (English and Simplified Chinese).
 - Views: `frontend/js/stock/views.js`; interactions: `forms.js`, `main.js`, `files.js`.

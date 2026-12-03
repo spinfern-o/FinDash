@@ -7,6 +7,7 @@ import { test, before, after, beforeEach } from "node:test";
 import assert from "node:assert/strict";
 import { startSite } from "../support/site.mjs";
 import { httpClient } from "../support/http-client.mjs";
+import { forgetAllLimits } from "../../backend/lib/rate-limit.js";
 
 let site;
 
@@ -20,6 +21,7 @@ after(async function () {
 
 beforeEach(function () {
   site.supabase.reset();
+  forgetAllLimits();
 });
 
 function join(answers, headers) {
@@ -91,4 +93,35 @@ test("before the email-only change is run, the waitlist says it isn't open rathe
   assert.equal(response.status, 503);
   assert.match(response.json.error, /isn't open/);
   assert.equal(site.supabase.waitlist.length, 0);
+});
+
+test("one address may try five times an hour; the sixth is refused and stores nothing", async function () {
+  const caller = { "x-forwarded-for": "203.0.113.7" };
+  for (let attempt = 1; attempt <= 5; attempt++) {
+    const response = await join({ email: "person" + attempt + "@example.test" }, caller);
+    assert.equal(response.status, 200, "try " + attempt);
+  }
+  const sixth = await join({ email: "person6@example.test" }, caller);
+  assert.equal(sixth.status, 429);
+  assert.match(sixth.json.error, /too many/i);
+  assert.equal(site.supabase.waitlist.length, 5);
+  // Someone else, at another address, is not held up by it.
+  const other = await join({ email: "other@example.test" }, { "x-forwarded-for": "203.0.113.8" });
+  assert.equal(other.status, 200);
+});
+
+test("bad emails count towards the limit too", async function () {
+  const caller = { "x-forwarded-for": "203.0.113.9" };
+  for (let attempt = 0; attempt < 5; attempt++) {
+    await join({ email: "not an email" }, caller);
+  }
+  assert.equal((await join({ email: "late@example.test" }, caller)).status, 429);
+});
+
+test("the first address in x-forwarded-for is the caller, so a later one can't dodge the limit", async function () {
+  for (let attempt = 0; attempt < 5; attempt++) {
+    await join({ email: "bad" }, { "x-forwarded-for": "203.0.113.10, 198.51.100." + attempt });
+  }
+  const response = await join({ email: "x@example.test" }, { "x-forwarded-for": "203.0.113.10, 198.51.100.99" });
+  assert.equal(response.status, 429);
 });

@@ -98,7 +98,7 @@ async function readNextPhoto() {
 
     showStatus("Check your photo", "Read from " + file.name + ". Look over the lines below, then add them or not.",
       false);
-    showReview(file, photo.preview, result, user.email);
+    showReview(file, photo.preview, result);
   } catch (error) {
     showStatus("Photo not read", file.name + ": " + error.message, true);
     state.isHandlingPhoto = false;
@@ -114,8 +114,7 @@ export function wirePhotoReview() {
   const panel = document.getElementById("review");
 
   panel.addEventListener("change", function (event) {
-    // The stock lines keep their own fields in step (stock/review-lines.js).
-    if (event.target.matches("select") && !event.target.closest("[data-stock-review]")) {
+    if (event.target.matches("select")) {
       updateReview();
     }
   });
